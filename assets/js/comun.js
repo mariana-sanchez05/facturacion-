@@ -58,6 +58,21 @@ function mostrarMensaje(texto, tipo = 'exito') {
 }
 
 /**
+ * Formatea un valor como pesos colombianos: 12600.5 → "$ 12.600,50".
+ * Intl.NumberFormat es la herramienta del navegador para formatear números y monedas.
+ */
+const formateadorPesos = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function formatoPesos(valor) {
+  return formateadorPesos.format(Number(valor));
+}
+
+/**
  * Muestra los errores de validación debajo de cada campo del formulario.
  *
  *   campos → objeto { nombreDelCampo: 'mensaje de error' }

@@ -233,6 +233,15 @@ th.col-acciones { text-align: right; }
 
 .vacio { color: var(--texto-suave); text-align: center; padding: 40px 20px; }
 
+/* Columnas numéricas (precio, stock, totales) alineadas a la derecha */
+th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Stock agotado: en rojo sello */
+.agotado { color: var(--sello); font-weight: 600; }
+
+/* Dos campos lado a lado dentro de la ficha (precio | stock) */
+.campos-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
 /* Paginación debajo de la tabla */
 .paginacion {
   display: flex;

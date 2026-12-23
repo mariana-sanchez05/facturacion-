@@ -1,27 +1,33 @@
 /* =============================================================
    Estilos del sistema de facturación
-   Concepto: "tinta de factura" — azul de bolígrafo sobre papel,
-   rojo de sello para lo destructivo o anulado.
+   Concepto: "talonario de facturas". Azul de bolígrafo sobre papel,
+   rojo de sello para lo destructivo o anulado, y la factura dibujada
+   como un recibo impreso (borde rasgado en zigzag).
    ============================================================= */
 
 /* ---------- 1. Variables (colores, tipografía, medidas) ---------- */
 :root {
-  --tinta: #1d3b8b;          /* azul bolígrafo: marca, botones, enlaces */
-  --tinta-oscura: #142a66;   /* barra lateral y hover */
-  --tinta-suave: #e6ecf8;    /* fondos de selección y foco */
-  --papel: #eef1f6;          /* fondo general */
-  --hoja: #ffffff;           /* superficies (formulario, tabla) */
-  --linea: #d7dde8;          /* bordes y separadores */
-  --texto: #1a2233;
-  --texto-suave: #5b6578;
-  --sello: #c8243f;          /* rojo sello: eliminar, errores, anuladas */
-  --sello-suave: #fbe9ec;
-  --ok: #1f7a4d;
-  --ok-suave: #e5f4ec;
+  --noche: #14213f;          /* barra lateral */
+  --tinta: #2747a8;          /* azul bolígrafo: botones, enlaces, foco */
+  --tinta-oscura: #1c3580;   /* hover de botones */
+  --tinta-suave: #e7ecfa;    /* fondos de foco y selección */
+  --papel: #edf0f4;          /* fondo general */
+  --hoja: #ffffff;           /* superficies */
+  --linea: #dce1ea;          /* bordes */
+  --linea-suave: #eef1f6;    /* separadores entre filas */
+  --texto: #18203a;
+  --texto-suave: #5d6680;
+  --sello: #c42b44;          /* eliminar, errores, anuladas */
+  --sello-suave: #fbeaed;
+  --ok: #1e7a52;
+  --ok-suave: #e3f3ea;
+  --ambar: #9a5b00;          /* stock bajo */
+  --ambar-suave: #fbf0dc;
 
-  --fuente: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radio-hoja: 12px;
-  --radio-control: 7px;
+  --fuente: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radio-hoja: 14px;
+  --radio-control: 8px;
+  --sombra-hoja: 0 1px 2px rgba(20, 33, 63, .05), 0 10px 28px -14px rgba(20, 33, 63, .18);
 }
 
 * { box-sizing: border-box; }
@@ -33,6 +39,7 @@ body {
   line-height: 1.5;
   color: var(--texto);
   background: var(--papel);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Números alineados en columna (documentos, precios, cantidades) */
@@ -44,214 +51,8 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- 2. Estructura: barra lateral + contenido ---------- */
-.app {
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);   /* minmax(0,…): el contenido ancho (tablas) hace scroll en vez de estirar la página */
-  min-height: 100vh;
-}
-
-.lateral {
-  background: var(--tinta-oscura);
-  color: #fff;
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 0 8px;
-}
-.marca svg { width: 26px; height: 26px; }
-
-.menu { display: flex; flex-direction: column; gap: 4px; }
-
-.menu a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radio-control);
-  color: #c9d3ec;
-  text-decoration: none;
-  font-weight: 500;
-}
-.menu a svg { width: 18px; height: 18px; flex-shrink: 0; }
-.menu a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-.menu a.activo { background: rgba(255, 255, 255, .14); color: #fff; }
-
-/* Módulos que todavía no existen */
-.menu a[aria-disabled="true"] { opacity: .45; pointer-events: none; }
-.menu .pronto { margin-left: auto; font-size: .75rem; opacity: .9; }
-
-.contenido {
-  padding: 36px 40px 56px;
-  max-width: 1240px;
-  width: 100%;
-}
-
-/* ---------- 3. Encabezado de cada página ---------- */
-.encabezado { margin-bottom: 28px; }
-.encabezado h1 {
-  margin: 0;
-  font-size: 2rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-.encabezado p { margin: 6px 0 0; color: var(--texto-suave); }
-
-/* ---------- 4. Distribución formulario | listado ---------- */
-.dos-columnas {
-  display: grid;
-  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-
-/* ---------- 5. La ficha (formulario) con borde perforado ---------- */
-.ficha {
-  position: sticky;          /* se queda visible al bajar por la tabla */
-  top: 34px;
-  background: var(--hoja);
-  border: 1px solid var(--linea);
-  border-top: none;
-  border-radius: 0 0 var(--radio-hoja) var(--radio-hoja);
-  padding: 28px 24px 24px;
-  margin-top: 10px;
-}
-/* Borde superior azul con "perforaciones" como un talonario */
-.ficha::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  top: -10px;
-  height: 10px;
-  background:
-    radial-gradient(circle at 7px 10px, var(--papel) 3.5px, transparent 4px) 0 0 / 14px 10px repeat-x,
-    var(--tinta);
-  border-radius: 4px 4px 0 0;
-}
-.ficha h2 { margin: 0 0 20px; font-size: 1.15rem; }
-
-/* ---------- 6. Campos del formulario ---------- */
-.campos { display: flex; flex-direction: column; gap: 16px; }
-
-.campo { display: flex; flex-direction: column; gap: 6px; }
-.campo label { font-size: .9rem; font-weight: 600; }
-
-.campo input,
-.campo select {
-  width: 100%;      /* ocupa el ancho de su columna... */
-  min-width: 0;     /* ...y puede encogerse (sin esto, el ancho mínimo del navegador la desborda) */
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-control);
-  background: #fbfcfe;
-  color: var(--texto);
-  transition: border-color .15s, box-shadow .15s;
-}
-.campo input:focus,
-.campo select:focus {
-  outline: none;
-  border-color: var(--tinta);
-  box-shadow: 0 0 0 3px var(--tinta-suave);
-  background: #fff;
-}
-.campo input.invalido,
-.campo select.invalido {
-  border-color: var(--sello);
-  box-shadow: 0 0 0 3px var(--sello-suave);
-}
-.error-campo { color: var(--sello); font-size: .82rem; min-height: 1.2em; }
-
-.acciones { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-
-/* ---------- 7. Botones ---------- */
-.btn {
-  font: inherit;
-  font-weight: 600;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: var(--radio-control);
-  background: var(--tinta);
-  color: #fff;
-  cursor: pointer;
-  transition: background .15s;
-}
-.btn:hover { background: var(--tinta-oscura); }
-.btn:disabled { opacity: .6; cursor: progress; }
-
-.btn.secundario { background: transparent; color: var(--texto); border-color: var(--linea); }
-.btn.secundario:hover { background: var(--papel); }
-
-.btn.peligro { background: transparent; color: var(--sello); border-color: #efc3cb; }
-.btn.peligro:hover { background: var(--sello-suave); }
-
-.btn.chico { padding: 5px 12px; font-size: .85rem; }
-
-/* ---------- 8. Listado (tabla tipo libro contable) ---------- */
-.listado {
-  background: var(--hoja);
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-hoja);
-  overflow: hidden;
-}
-.listado-cabecera {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--linea);
-}
-.listado-cabecera h2 { margin: 0; font-size: 1.15rem; }
-.contador { color: var(--texto-suave); font-size: .9rem; }
-
-.tabla-scroll { overflow-x: auto; }
-
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 12px 20px; }
-th {
-  font-size: .82rem;
-  font-weight: 600;
-  color: var(--texto-suave);
-  background: #f7f9fc;
-  border-bottom: 1px solid var(--linea);
-}
-tbody tr + tr td { border-top: 1px solid #edf0f5; }
-tbody tr:hover td { background: #f8faff; }
-td.acciones-tabla { text-align: right; white-space: nowrap; }
-td.acciones-tabla .btn + .btn { margin-left: 8px; }
-th.col-acciones { text-align: right; }
-
-.vacio { color: var(--texto-suave); text-align: center; padding: 40px 20px; }
-
-/* Columnas numéricas (precio, stock, totales) alineadas a la derecha */
-th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; }
-
-/* Stock agotado: en rojo sello */
-.agotado { color: var(--sello); font-weight: 600; }
-
-/* ---------- Encabezado con botón a la derecha (historial de facturas) ---------- */
-.encabezado-con-boton {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-/* Un enlace <a> que se ve como botón */
-a.btn { display: inline-block; text-decoration: none; }
+/* El atributo hidden siempre oculta (aunque la clase diga display: flex) */
+[hidden] { display: none !important; }
 
 /* Texto solo para lectores de pantalla (invisible en pantalla) */
 .solo-lector {
@@ -262,65 +63,329 @@ a.btn { display: inline-block; text-decoration: none; }
   white-space: nowrap;
 }
 
-/* ---------- Nueva factura ---------- */
-.hoja-factura {
+/* ---------- 2. Estructura: barra lateral + contenido ---------- */
+.app {
+  display: grid;
+  /* minmax(0, …): el contenido ancho (tablas) hace scroll en vez de estirar la página */
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.lateral {
+  position: sticky;          /* la barra se queda quieta al bajar */
+  top: 0;
+  height: 100vh;
+  background: var(--noche);
+  color: #fff;
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+/* Bloque de marca: ícono en una placa + nombre + subtítulo */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px;
+  color: #fff;
+  text-decoration: none;
+}
+.marca svg {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--tinta);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+}
+.marca-texto { display: flex; flex-direction: column; line-height: 1.2; }
+.marca-texto strong { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.marca-texto small { color: #93a0c4; font-size: .8rem; }
+
+.menu { display: flex; flex-direction: column; gap: 2px; }
+
+.menu a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radio-control);
+  color: #b7c1dd;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.menu a svg { width: 19px; height: 19px; flex-shrink: 0; }
+.menu a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+
+/* Página actual: fondo claro y una raya azul a la izquierda, como un separador de cuaderno */
+.menu a.activo { background: rgba(255, 255, 255, .1); color: #fff; }
+.menu a.activo::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #7f9cff;
+}
+
+.contenido {
+  padding: 36px 40px 64px;
+  max-width: 1280px;
+  width: 100%;
+}
+
+/* ---------- 3. Encabezado de cada página ---------- */
+.encabezado {
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--linea);
+}
+.encabezado h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.encabezado p { margin: 8px 0 0; color: var(--texto-suave); max-width: 60ch; }
+
+/* Encabezado con botón a la derecha (historial de facturas) */
+.encabezado-con-boton {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Enlace "volver" encima del título */
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--texto-suave);
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.volver svg { width: 16px; height: 16px; }
+.volver:hover { color: var(--tinta); }
+
+/* ---------- 4. Distribución formulario | listado ---------- */
+.dos-columnas {
+  display: grid;
+  grid-template-columns: minmax(280px, 310px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---------- 5. La ficha (formulario) con borde perforado de talonario ---------- */
+.ficha {
+  position: sticky;          /* se queda visible al bajar por la tabla */
+  top: 34px;
   background: var(--hoja);
   border: 1px solid var(--linea);
-  border-radius: var(--radio-hoja);
-  padding: 24px;
+  border-top: none;
+  border-radius: 0 0 var(--radio-hoja) var(--radio-hoja);
+  padding: 28px 24px 24px;
+  margin-top: 12px;
+  box-shadow: var(--sombra-hoja);
 }
-.campo-cliente { max-width: 420px; margin-bottom: 24px; }
-
-.tabla-items {
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-control);
+.ficha::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -12px;
+  height: 12px;
+  background:
+    radial-gradient(circle at 8px 12px, var(--papel) 4px, transparent 4.5px) 0 0 / 16px 12px repeat-x,
+    var(--tinta);
+  border-radius: 6px 6px 0 0;
 }
-.tabla-items th, .tabla-items td { padding: 10px 12px; vertical-align: middle; }
-.tabla-items tbody tr:hover td { background: transparent; }
+.ficha h2 { margin: 0 0 22px; font-size: 1.2rem; letter-spacing: -0.01em; }
 
-/* Controles dentro de la tabla: mismos estilos que los del formulario */
+/* ---------- 6. Campos del formulario ---------- */
+.campos { display: flex; flex-direction: column; gap: 14px; }
+
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-size: .88rem; font-weight: 600; }
+
+/* Mismo aspecto para las casillas del formulario y las de la tabla de la factura */
+.campo input,
+.campo select,
 .tabla-items select,
 .tabla-items input {
-  width: 100%;
-  min-width: 0;
+  width: 100%;      /* ocupa el ancho de su columna... */
+  min-width: 0;     /* ...y puede encogerse (sin esto, el ancho mínimo del navegador la desborda) */
   font: inherit;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--linea);
   border-radius: var(--radio-control);
-  background: #fbfcfe;
+  background: #f9fafc;
   color: var(--texto);
+  transition: border-color .15s, box-shadow .15s, background .15s;
 }
-.tabla-items select { min-width: 180px; }
+.campo input:hover,
+.campo select:hover,
+.tabla-items select:hover,
+.tabla-items input:hover { border-color: #c4cbd9; }
+
+.campo input:focus,
+.campo select:focus,
 .tabla-items select:focus,
 .tabla-items input:focus {
   outline: none;
   border-color: var(--tinta);
   box-shadow: 0 0 0 3px var(--tinta-suave);
+  background: #fff;
 }
+.campo input::placeholder { color: #9aa3b8; }
+
+.campo .invalido,
 .tabla-items .invalido {
   border-color: var(--sello);
   box-shadow: 0 0 0 3px var(--sello-suave);
 }
-.col-cantidad { width: 110px; }
-.tabla-items td.disponible,
-.tabla-items td.precio,
-.tabla-items td.subtotal { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.error-campo { color: var(--sello); font-size: .82rem; font-weight: 500; min-height: 1.2em; }
 
-.tabla-items tfoot td {
-  border-top: 2px solid var(--texto);
-  font-weight: 700;
-  font-size: 1.1rem;
+/* Dos campos lado a lado dentro de la ficha (precio | stock) */
+.campos-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+.acciones { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+/* ---------- 7. Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-control);
+  background: var(--tinta);
+  color: #fff;
+  text-decoration: none;     /* para cuando el botón es un enlace <a> */
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 33, 63, .2), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { background: var(--tinta-oscura); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn svg { width: 17px; height: 17px; }
+
+.btn.secundario { background: var(--hoja); color: var(--texto); border-color: var(--linea); box-shadow: 0 1px 2px rgba(20, 33, 63, .05); }
+.btn.secundario:hover { background: #f5f7fa; border-color: #c4cbd9; }
+
+.btn.peligro { background: var(--hoja); color: var(--sello); border-color: #f0c9d0; box-shadow: none; }
+.btn.peligro:hover { background: var(--sello-suave); border-color: var(--sello); }
+
+.btn.chico { padding: 6px 12px; font-size: .85rem; }
+
+/* ---------- 8. Listado (tabla tipo libro contable) ---------- */
+.listado {
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-hoja);
+  overflow: hidden;
+  box-shadow: var(--sombra-hoja);
+}
+.listado-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--linea);
+}
+.listado-cabecera h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+.contador {
+  color: var(--texto-suave);
+  font-size: .85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--papel);
 }
 
-#error-items { display: block; margin: 8px 0 12px; }
+.tabla-scroll { overflow-x: auto; }
 
-/* ---------- Facturas: etiquetas de estado ---------- */
-.estado {
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 16px; }
+th:first-child, td:first-child { padding-left: 22px; }
+th:last-child, td:last-child { padding-right: 22px; }
+th {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  background: #f7f8fb;
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+tbody tr + tr td { border-top: 1px solid var(--linea-suave); }
+tbody tr { transition: background .12s; }
+tbody tr:hover { background: #f8f9ff; }
+td.acciones-tabla { text-align: right; white-space: nowrap; }
+td.acciones-tabla .btn + .btn { margin-left: 8px; }
+th.col-acciones { text-align: right; }
+
+.vacio { color: var(--texto-suave); text-align: center; padding: 48px 20px; }
+
+/* Columnas numéricas (precio, stock, totales) alineadas a la derecha */
+th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Stock como etiqueta: normal, bajo (ámbar) o agotado (rojo) */
+.stock { font-variant-numeric: tabular-nums; font-weight: 600; }
+.stock-bajo,
+.stock-agotado {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: .82rem;
+}
+.stock-bajo { background: var(--ambar-suave); color: var(--ambar); }
+.stock-agotado { background: var(--sello-suave); color: var(--sello); }
+
+/* Paginación debajo de la tabla */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--linea);
+  background: #fbfcfd;
+}
+.paginacion:empty { display: none; }      /* sin botones, no ocupa espacio */
+.paginacion-estado { color: var(--texto-suave); font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- 9. Facturas: etiquetas de estado ---------- */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  font-size: .82rem;
   font-weight: 600;
+}
+.estado::before {            /* puntico de color antes del texto */
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .estado-activa { background: var(--ok-suave); color: var(--ok); }
 .estado-anulada { background: var(--sello-suave); color: var(--sello); }
@@ -329,98 +394,185 @@ a.btn { display: inline-block; text-decoration: none; }
 tr.fila-anulada td { color: var(--texto-suave); }
 tr.fila-anulada td.derecha { text-decoration: line-through; }
 
-/* ---------- Ventana de detalle (<dialog>) ---------- */
-.dialogo {
-  width: min(720px, calc(100% - 32px));
-  max-height: calc(100vh - 48px);
-  padding: 0;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio-hoja);
-  color: var(--texto);
+/* ---------- 10. La factura como recibo impreso ----------
+   Se usa en "Nueva factura" y en la ventana de detalle.
+   El borde inferior rasgado se dibuja con dos degradados en diagonal. */
+.recibo {
+  position: relative;
   background: var(--hoja);
+  border-radius: var(--radio-hoja) var(--radio-hoja) 0 0;
+  margin-bottom: 12px;
+  /* drop-shadow sigue la forma del zigzag (box-shadow no) */
+  filter: drop-shadow(0 1px 0 var(--linea)) drop-shadow(0 12px 22px rgba(20, 33, 63, .1));
+}
+.recibo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, var(--hoja) 6px, transparent 0) 0 0 / 12px 12px repeat-x,
+    linear-gradient(-135deg, var(--hoja) 6px, transparent 0) 0 0 / 12px 12px repeat-x;
+}
+
+/* Cabecera del documento: tipo de documento a la izquierda, fecha a la derecha */
+.doc-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+  border-bottom: 2px dashed var(--linea);   /* línea punteada como en los recibos */
+}
+.doc-cabecera h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+.doc-cabecera p { margin: 4px 0 0; color: var(--texto-suave); font-size: .9rem; }
+.doc-fecha { text-align: right; }
+.doc-fecha span { display: block; color: var(--texto-suave); font-size: .82rem; }
+.doc-fecha strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 11. Nueva factura ---------- */
+.hoja-factura { padding: 32px 32px 28px; }
+.campo-cliente { max-width: 440px; margin-bottom: 26px; }
+
+.tabla-items {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-control);
+  border-collapse: separate;      /* para que se vean las esquinas redondeadas */
+  border-spacing: 0;
+  overflow: hidden;
+}
+.tabla-items th, .tabla-items td { padding: 10px 14px; vertical-align: middle; }
+.tabla-items tbody tr:hover { background: transparent; }
+.tabla-items tbody tr + tr td { border-top: 1px solid var(--linea-suave); }
+.tabla-items select,
+.tabla-items input { padding: 8px 10px; }
+.tabla-items select { min-width: 200px; }
+.col-cantidad { width: 120px; }
+.tabla-items td.disponible,
+.tabla-items td.precio,
+.tabla-items td.subtotal { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabla-items td.subtotal { font-weight: 600; }
+
+/* Pie de la tabla con el total a pagar, destacado */
+.tabla-items tfoot td,
+.dialogo tfoot td {
+  border-top: 2px solid var(--texto);
+  background: #f7f8fb;
+  font-weight: 700;
+}
+.tabla-items tfoot td { padding-top: 16px; padding-bottom: 16px; font-size: 1.05rem; }
+.tabla-items #total,
+.dialogo #det-total {
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+#error-items { display: block; margin: 10px 0 12px; }
+
+.hoja-factura .acciones {
+  justify-content: flex-end;
+  padding-top: 22px;
+  border-top: 1px solid var(--linea);
+}
+
+/* ---------- 12. Ventana de detalle (<dialog>) ---------- */
+.dialogo {
+  width: min(760px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0 0 14px;          /* espacio para que el zigzag no se corte */
+  border: none;
+  background: transparent;    /* el papel lo pone .dialogo-cuerpo */
+  color: var(--texto);
   overflow: auto;
 }
-.dialogo::backdrop { background: rgba(20, 42, 102, .45); }   /* fondo azul tinta translúcido */
+.dialogo::backdrop {
+  background: rgba(20, 33, 63, .5);
+  backdrop-filter: blur(2px);
+}
+/* Animación al abrir: la factura "sale" desde abajo */
+.dialogo[open] .dialogo-cuerpo { animation: aparecer-recibo .22s ease-out; }
+@keyframes aparecer-recibo {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
 
-.dialogo-cuerpo { position: relative; padding: 28px; }
+.dialogo-cuerpo { padding: 32px; }
 
 .dialogo-cabecera {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 2px dashed var(--linea);
 }
-.dialogo-cabecera h2 { margin: 0; font-size: 1.4rem; letter-spacing: -0.01em; }
-.dialogo-cabecera .fecha { color: var(--texto-suave); font-size: .9rem; }
+.dialogo-cabecera h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.dialogo-cabecera .fecha { color: var(--texto-suave); font-size: .9rem; padding-top: 6px; }
 
 /* Datos del cliente en dos columnas: etiqueta | valor */
 .datos-factura {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 6px 20px;
-  margin: 0 0 24px;
+  gap: 8px 24px;
+  margin: 0 0 26px;
 }
 .datos-factura dt { color: var(--texto-suave); }
 .datos-factura dd { margin: 0; font-weight: 500; }
 
-.dialogo table { border: 1px solid var(--linea); border-radius: var(--radio-control); }
-.dialogo tfoot td {
-  border-top: 2px solid var(--texto);
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
+.dialogo table { border: 1px solid var(--linea); border-collapse: separate; border-spacing: 0; border-radius: var(--radio-control); overflow: hidden; }
+.dialogo tbody tr:hover { background: transparent; }
 .dialogo .acciones { justify-content: flex-end; }
 
 /* El sello "ANULADA": como un sello de caucho rojo estampado sobre el papel */
 .sello {
   position: absolute;
-  top: 70px;
-  right: 40px;
+  top: 84px;
+  right: 44px;
   padding: 6px 18px;
-  border: 3px solid var(--sello);
+  border: 3px double var(--sello);
   border-radius: 6px;
   color: var(--sello);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: .14em;
   text-transform: uppercase;
   transform: rotate(-12deg);
-  opacity: .85;
+  opacity: .8;
+  mix-blend-mode: multiply;   /* la tinta se mezcla con el papel */
   pointer-events: none;
 }
 .sello[hidden] { display: none; }
 
-/* Dos campos lado a lado dentro de la ficha (precio | stock) */
-.campos-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-
-/* Paginación debajo de la tabla */
-.paginacion {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--linea);
-}
-.paginacion:empty { display: none; }      /* sin botones, no ocupa espacio */
-.paginacion-estado { color: var(--texto-suave); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.btn.secundario:disabled { opacity: .45; cursor: not-allowed; }
-
-/* ---------- 9. Mensajes de éxito / error ---------- */
+/* ---------- 13. Mensajes: aviso flotante en la esquina ---------- */
 .mensaje {
   display: none;
-  padding: 12px 16px;
-  border-radius: var(--radio-control);
-  margin-bottom: 20px;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  max-width: min(420px, calc(100% - 32px));
+  padding: 14px 18px 14px 16px;
+  border-radius: 10px;
   border-left: 4px solid;
+  background: var(--hoja);
+  box-shadow: 0 16px 40px -12px rgba(20, 33, 63, .35), 0 0 0 1px var(--linea);
   font-weight: 500;
 }
-.mensaje.exito { display: block; background: var(--ok-suave); color: var(--ok); border-color: var(--ok); }
-.mensaje.error { display: block; background: var(--sello-suave); color: var(--sello); border-color: var(--sello); }
+.mensaje.exito,
+.mensaje.error { display: block; animation: entrar-aviso .25s ease-out; }
+.mensaje.exito { color: var(--ok); border-color: var(--ok); }
+.mensaje.error { color: var(--sello); border-color: var(--sello); }
+@keyframes entrar-aviso {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
 
-/* ---------- 10. Celular y tablet ---------- */
+/* ---------- 14. Celular y tablet ---------- */
 @media (max-width: 1100px) {
   .dos-columnas { grid-template-columns: minmax(0, 1fr); }
   .ficha { position: relative; top: 0; }
@@ -428,14 +580,29 @@ tr.fila-anulada td.derecha { text-decoration: line-through; }
 
 @media (max-width: 720px) {
   .app { grid-template-columns: minmax(0, 1fr); }
-  .lateral { flex-direction: row; align-items: center; padding: 12px 16px; gap: 16px; overflow-x: auto; }
+  .lateral {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 16px;
+    overflow-x: auto;
+  }
+  .marca-texto small { display: none; }
+  .marca svg { width: 32px; height: 32px; padding: 6px; }
   .menu { flex-direction: row; }
-  .menu .pronto { display: none; }
+  .menu a.activo::before { left: 12px; right: 12px; top: auto; bottom: -2px; width: auto; height: 3px; border-radius: 3px; }
   .contenido { padding: 24px 16px 40px; }
-  .encabezado h1 { font-size: 1.6rem; }
+  .encabezado h1 { font-size: 1.75rem; }
+  .hoja-factura, .dialogo-cuerpo { padding: 22px 18px; }
+  .doc-cabecera { flex-direction: column; }
+  .doc-fecha { text-align: left; }
+  .sello { top: 64px; right: 18px; font-size: 1.3rem; }
+  .mensaje { right: 16px; bottom: 16px; }
 }
 
 /* Respetar a quien prefiere menos animación */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

@@ -71,15 +71,21 @@ function pintarTabla() {
     celdaPrecio.className = 'derecha';
     celdaPrecio.textContent = formatoPesos(producto.precio);
 
-    // Stock: si es 0 se muestra "Agotado" en rojo.
+    // Stock como etiqueta: 0 → "Agotado" (rojo), 1 a 5 → "Quedan N" (ámbar), más → el número.
     const celdaStock = document.createElement('td');
     celdaStock.className = 'derecha';
+    const etiquetaStock = document.createElement('span');
     if (producto.stock === 0) {
-      celdaStock.textContent = 'Agotado';
-      celdaStock.classList.add('agotado');
+      etiquetaStock.textContent = 'Agotado';
+      etiquetaStock.className = 'stock stock-agotado';
+    } else if (producto.stock <= 5) {
+      etiquetaStock.textContent = `Quedan ${producto.stock}`;
+      etiquetaStock.className = 'stock stock-bajo';
     } else {
-      celdaStock.textContent = producto.stock;
+      etiquetaStock.textContent = producto.stock;
+      etiquetaStock.className = 'stock';
     }
+    celdaStock.appendChild(etiquetaStock);
 
     const celdaAcciones = document.createElement('td');
     celdaAcciones.className = 'acciones-tabla';

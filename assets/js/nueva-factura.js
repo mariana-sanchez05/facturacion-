@@ -220,4 +220,8 @@ form.addEventListener('submit', async (evento) => {
 });
 
 // ---------- Al abrir la página ----------
+// Fecha de hoy en la cabecera del documento (ej. "22 de diciembre de 2026").
+document.getElementById('fecha-hoy').textContent =
+  new Intl.DateTimeFormat('es-CO', { dateStyle: 'long' }).format(new Date());
+
 cargarDatos();

@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
 
   <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
@@ -20,7 +20,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
         </svg>
-        Facturación
+        <span class="marca-texto"><strong>Facturación</strong><small>Panel de la tienda</small></span>
       </a>
 
       <nav class="menu">
@@ -48,13 +48,29 @@
     <!-- ================= CONTENIDO ================= -->
     <main class="contenido">
       <header class="encabezado">
+        <a class="volver" href="facturas.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          Facturas
+        </a>
         <h1>Nueva factura</h1>
         <p>Elige el cliente y agrega los productos. El total se calcula mientras escribes.</p>
       </header>
 
       <div id="mensaje" class="mensaje" role="status"></div>
 
-      <form id="form-factura" class="hoja-factura" novalidate>
+      <!-- "recibo": la hoja se dibuja como un recibo impreso (ver estilos.css) -->
+      <form id="form-factura" class="recibo hoja-factura" novalidate>
+
+        <div class="doc-cabecera">
+          <div>
+            <h2>Factura de venta</h2>
+            <p>El número se asigna al guardar.</p>
+          </div>
+          <div class="doc-fecha">
+            <span>Fecha</span>
+            <strong id="fecha-hoy"></strong>
+          </div>
+        </div>
 
         <!-- 1. Cliente -->
         <div class="campo campo-cliente">
@@ -81,7 +97,7 @@
             <tbody id="filas"></tbody>
             <tfoot>
               <tr>
-                <td colspan="4">Total</td>
+                <td colspan="4">Total a pagar</td>
                 <td class="derecha" id="total">$ 0,00</td>
                 <td></td>
               </tr>

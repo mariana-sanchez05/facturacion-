@@ -1,0 +1,198 @@
+/* Estilo "registro interdimensional": fichas de identificación sobre papel verde claro,
+   tinta verde petróleo, y el estado de cada personaje como un puntico de color. */
+
+:root {
+  --fondo: #e6ede8;
+  --hoja: #fbfdfb;
+  --tinta: #0f3b38;
+  --tinta-suave: #50706b;
+  --linea: #cfdcd5;
+  --acento: #127a5e;
+  --vivo: #1f9d55;
+  --muerto: #c8364a;
+  --desconocido: #8a958f;
+
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+.solo-lector {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.pagina {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 48px 32px 32px;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+.cabecera h1 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: .95;
+  letter-spacing: -0.035em;
+}
+.cabecera p { margin: 12px 0 0; color: var(--tinta-suave); max-width: 60ch; font-size: 1.05rem; }
+.cabecera strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+/* ---------- Buscador ---------- */
+.buscador { display: flex; gap: 10px; flex-wrap: wrap; max-width: 720px; }
+.buscador input {
+  flex: 1 1 280px;
+  font: inherit;
+  padding: 12px 16px;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+  background: var(--hoja);
+  color: var(--tinta);
+}
+.buscador input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 4px rgba(18, 122, 94, .15); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 11px 20px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--tinta);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: #0a2b29; }
+button.secundario { background: transparent; color: var(--tinta); border-color: var(--linea); }
+button.secundario:hover { border-color: var(--tinta); background: var(--hoja); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- Rejilla de tarjetas ---------- */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* tantas columnas como quepan */
+  gap: 20px;
+}
+
+/* La tarjeta como una ficha de identificación con una perforación arriba */
+.tarjeta {
+  position: relative;
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  padding: 10px;
+  transition: transform .15s, box-shadow .15s;
+}
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 34px;
+  height: 7px;
+  margin-left: -17px;
+  border-radius: 7px;
+  background: var(--fondo);
+  box-shadow: inset 0 1px 2px rgba(15, 59, 56, .25);
+  z-index: 1;
+}
+.tarjeta:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(15, 59, 56, .45); }
+
+.tarjeta img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--linea);
+}
+
+.tarjeta-cuerpo { padding: 14px 6px 6px; }
+.tarjeta h2 {
+  margin: 0 0 12px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.tarjeta dl { display: grid; gap: 6px; margin: 0; padding-top: 12px; border-top: 1px dashed var(--linea); }
+.tarjeta dl div { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; }
+.tarjeta dt { color: var(--tinta-suave); }
+.tarjeta dd { margin: 0; font-weight: 600; text-align: right; }
+
+.estado { display: inline-flex; align-items: center; gap: 7px; }
+.estado::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--desconocido);
+}
+.estado-alive::before { background: var(--vivo); box-shadow: 0 0 0 3px rgba(31, 157, 85, .18); }
+.estado-dead::before { background: var(--muerto); }
+
+/* Tarjetas grises que "laten" mientras carga */
+.esqueleto { min-height: 340px; animation: latir 1.2s ease-in-out infinite; }
+.esqueleto::before { display: none; }
+@keyframes latir { 50% { opacity: .5; } }
+
+/* ---------- Avisos: error y sin resultados ---------- */
+.aviso {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 32px;
+  text-align: center;
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+}
+.aviso h2 { margin: 0 0 8px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.4rem; }
+.aviso p { margin: 0 0 20px; color: var(--tinta-suave); }
+.aviso-error { border-color: #ecc3ca; }
+.aviso-error h2 { color: var(--muerto); }
+
+/* ---------- Paginación ---------- */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 40px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pie { margin-top: 40px; text-align: center; color: var(--tinta-suave); font-size: .9rem; }
+.pie a { color: var(--acento); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 600px) {
+  .pagina { padding: 28px 16px 24px; }
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tarjeta { border-radius: 14px; padding: 6px; }
+  .tarjeta h2 { font-size: 1rem; }
+  .tarjeta dl div { flex-direction: column; gap: 0; }
+  .tarjeta dd { text-align: left; }
+  .paginacion { gap: 10px; font-size: .9rem; }
+  .paginacion button { padding: 9px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

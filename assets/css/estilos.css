@@ -227,10 +227,24 @@ th {
 }
 tbody tr + tr td { border-top: 1px solid #edf0f5; }
 tbody tr:hover td { background: #f8faff; }
-td.acciones-tabla { display: flex; gap: 8px; justify-content: flex-end; }
+td.acciones-tabla { text-align: right; white-space: nowrap; }
+td.acciones-tabla .btn + .btn { margin-left: 8px; }
 th.col-acciones { text-align: right; }
 
 .vacio { color: var(--texto-suave); text-align: center; padding: 40px 20px; }
+
+/* Paginación debajo de la tabla */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--linea);
+}
+.paginacion:empty { display: none; }      /* sin botones, no ocupa espacio */
+.paginacion-estado { color: var(--texto-suave); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.btn.secundario:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- 9. Mensajes de éxito / error ---------- */
 .mensaje {

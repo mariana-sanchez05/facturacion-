@@ -131,10 +131,18 @@
               </tbody>
             </table>
           </div>
+
+          <!-- Botones "Anterior / Siguiente". El JS los dibuja si hay más de una página. -->
+          <div class="paginacion" id="paginacion"></div>
         </section>
 
       </div>
     </main>
   </div>
+
+  <!-- JavaScript al final del body: así, cuando se ejecute, el HTML ya existe.
+       El orden importa: comun.js primero, porque clientes.js usa sus funciones. -->
+  <script src="assets/js/comun.js"></script>
+  <script src="assets/js/clientes.js"></script>
 </body>
 </html>

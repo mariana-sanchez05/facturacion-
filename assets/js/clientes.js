@@ -2,6 +2,7 @@
  * Página de clientes.
  * 7a: llenar la tabla con los clientes de la API, con paginación.
  * 7b: crear y editar desde el formulario, sin recargar la página.
+ * 7c: eliminar, con confirmación.
  */
 
 // ---------- Configuración y elementos de la página ----------
@@ -89,7 +90,7 @@ function pintarTabla() {
     const celdaEmail = document.createElement('td');
     celdaEmail.textContent = cliente.email;
 
-    // Celda de acciones (el botón Eliminar llega en el paso 7c).
+    // Celda de acciones: Editar y Eliminar.
     const celdaAcciones = document.createElement('td');
     celdaAcciones.className = 'acciones-tabla';
 
@@ -99,7 +100,14 @@ function pintarTabla() {
     btnEditar.textContent = 'Editar';
     // Al hacer clic, se llama editarCliente con ESTE cliente.
     btnEditar.addEventListener('click', () => editarCliente(cliente));
-    celdaAcciones.appendChild(btnEditar);
+
+    const btnEliminar = document.createElement('button');
+    btnEliminar.type = 'button';
+    btnEliminar.className = 'btn peligro chico';
+    btnEliminar.textContent = 'Eliminar';
+    btnEliminar.addEventListener('click', () => eliminarCliente(cliente));
+
+    celdaAcciones.append(btnEditar, btnEliminar);
 
     fila.append(celdaDocumento, celdaNombre, celdaEmail, celdaAcciones);
     tabla.appendChild(fila);
@@ -203,6 +211,30 @@ function limpiarFormulario() {
 }
 
 btnCancelar.addEventListener('click', limpiarFormulario);
+
+// ---------- ELIMINAR ----------
+async function eliminarCliente(cliente) {
+  // 1. Confirmar. confirm() muestra Aceptar/Cancelar y devuelve true o false.
+  const seguro = confirm(`¿Eliminar a ${cliente.nombre}? Esta acción no se puede deshacer.`);
+  if (!seguro) return;
+
+  try {
+    // 2. Pedir a la API que lo elimine.
+    const respuesta = await api(`${URL_API}?id=${cliente.id}`, 'DELETE');
+    mostrarMensaje(respuesta.mensaje, 'exito');
+
+    // 3. Si justo lo estábamos editando, el formulario vuelve a "Nuevo cliente".
+    if (form.cliente_id.value === String(cliente.id)) {
+      limpiarFormulario();
+    }
+
+    // 4. Recargar la tabla (si la página quedó vacía, cargarClientes vuelve a la anterior).
+    await cargarClientes();
+  } catch (error) {
+    // Por ejemplo: "No se puede eliminar: el cliente tiene facturas registradas."
+    mostrarMensaje(error.message, 'error');
+  }
+}
 
 // ---------- Al abrir la página ----------
 cargarClientes();

@@ -47,7 +47,7 @@ body {
 /* ---------- 2. Estructura: barra lateral + contenido ---------- */
 .app {
   display: grid;
-  grid-template-columns: 232px 1fr;
+  grid-template-columns: 232px minmax(0, 1fr);   /* minmax(0,…): el contenido ancho (tablas) hace scroll en vez de estirar la página */
   min-height: 100vh;
 }
 
@@ -111,7 +111,7 @@ body {
 /* ---------- 4. Distribución formulario | listado ---------- */
 .dos-columnas {
   display: grid;
-  grid-template-columns: minmax(300px, 360px) 1fr;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
@@ -241,6 +241,79 @@ th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; 
 /* Stock agotado: en rojo sello */
 .agotado { color: var(--sello); font-weight: 600; }
 
+/* ---------- Encabezado con botón a la derecha (historial de facturas) ---------- */
+.encabezado-con-boton {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Un enlace <a> que se ve como botón */
+a.btn { display: inline-block; text-decoration: none; }
+
+/* Texto solo para lectores de pantalla (invisible en pantalla) */
+.solo-lector {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Nueva factura ---------- */
+.hoja-factura {
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-hoja);
+  padding: 24px;
+}
+.campo-cliente { max-width: 420px; margin-bottom: 24px; }
+
+.tabla-items {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-control);
+}
+.tabla-items th, .tabla-items td { padding: 10px 12px; vertical-align: middle; }
+.tabla-items tbody tr:hover td { background: transparent; }
+
+/* Controles dentro de la tabla: mismos estilos que los del formulario */
+.tabla-items select,
+.tabla-items input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-control);
+  background: #fbfcfe;
+  color: var(--texto);
+}
+.tabla-items select { min-width: 180px; }
+.tabla-items select:focus,
+.tabla-items input:focus {
+  outline: none;
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px var(--tinta-suave);
+}
+.tabla-items .invalido {
+  border-color: var(--sello);
+  box-shadow: 0 0 0 3px var(--sello-suave);
+}
+.col-cantidad { width: 110px; }
+.tabla-items td.disponible,
+.tabla-items td.precio,
+.tabla-items td.subtotal { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.tabla-items tfoot td {
+  border-top: 2px solid var(--texto);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+#error-items { display: block; margin: 8px 0 12px; }
+
 /* ---------- Facturas: etiquetas de estado ---------- */
 .estado {
   display: inline-block;
@@ -349,12 +422,12 @@ tr.fila-anulada td.derecha { text-decoration: line-through; }
 
 /* ---------- 10. Celular y tablet ---------- */
 @media (max-width: 1100px) {
-  .dos-columnas { grid-template-columns: 1fr; }
+  .dos-columnas { grid-template-columns: minmax(0, 1fr); }
   .ficha { position: relative; top: 0; }
 }
 
 @media (max-width: 720px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: minmax(0, 1fr); }
   .lateral { flex-direction: row; align-items: center; padding: 12px 16px; gap: 16px; overflow-x: auto; }
   .menu { flex-direction: row; }
   .menu .pronto { display: none; }

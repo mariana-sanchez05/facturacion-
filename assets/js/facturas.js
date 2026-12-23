@@ -194,3 +194,11 @@ btnEliminar.addEventListener('click', async () => {
 
 // ---------- Al abrir la página ----------
 cargarFacturas();
+
+// Si venimos de "Nueva factura" (facturas.html?creada=15): mensaje + abrir su detalle.
+const facturaCreada = new URLSearchParams(window.location.search).get('creada');
+if (facturaCreada) {
+  mostrarMensaje(`Factura #${facturaCreada} creada correctamente.`, 'exito');
+  history.replaceState(null, '', 'facturas.html'); // limpia la URL (para que F5 no lo repita)
+  verFactura(Number(facturaCreada));
+}

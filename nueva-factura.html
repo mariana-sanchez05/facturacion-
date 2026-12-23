@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nueva factura · Facturación</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= BARRA LATERAL ================= -->
+    <aside class="lateral">
+      <a class="marca" href="clientes.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+        </svg>
+        Facturación
+      </a>
+
+      <nav class="menu">
+        <a href="clientes.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>
+          </svg>
+          Clientes
+        </a>
+        <a href="productos.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>
+          </svg>
+          Productos
+        </a>
+        <a href="facturas.html" class="activo" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+          </svg>
+          Facturas
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ================= CONTENIDO ================= -->
+    <main class="contenido">
+      <header class="encabezado">
+        <h1>Nueva factura</h1>
+        <p>Elige el cliente y agrega los productos. El total se calcula mientras escribes.</p>
+      </header>
+
+      <div id="mensaje" class="mensaje" role="status"></div>
+
+      <form id="form-factura" class="hoja-factura" novalidate>
+
+        <!-- 1. Cliente -->
+        <div class="campo campo-cliente">
+          <label for="cliente_id">Cliente</label>
+          <select id="cliente_id" name="cliente_id">
+            <option value="">Cargando clientes…</option>
+          </select>
+          <small class="error-campo" id="error-cliente_id"></small>
+        </div>
+
+        <!-- 2. Productos: una fila por producto. Las filas las crea el JS. -->
+        <div class="tabla-scroll">
+          <table class="tabla-items">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="derecha">Disponible</th>
+                <th class="col-cantidad">Cantidad</th>
+                <th class="derecha">Precio</th>
+                <th class="derecha">Subtotal</th>
+                <th><span class="solo-lector">Quitar</span></th>
+              </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Total</td>
+                <td class="derecha" id="total">$ 0,00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <small class="error-campo" id="error-items"></small>
+
+        <button type="button" class="btn secundario chico" id="btn-agregar">+ Agregar producto</button>
+
+        <!-- 3. Guardar -->
+        <div class="acciones">
+          <button type="submit" class="btn" id="btn-guardar">Guardar factura</button>
+          <a class="btn secundario" href="facturas.html">Cancelar</a>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ================= PLANTILLA DE UNA FILA =================
+       <template> es HTML que el navegador NO muestra. Sirve de molde:
+       el JS lo copia (cloneNode) cada vez que se agrega un producto. -->
+  <template id="plantilla-fila">
+    <tr class="fila-item">
+      <td>
+        <select class="producto" aria-label="Producto"></select>
+      </td>
+      <td class="derecha disponible">—</td>
+      <td>
+        <input class="cantidad" type="number" min="1" step="1" value="1" aria-label="Cantidad">
+      </td>
+      <td class="derecha precio">—</td>
+      <td class="derecha subtotal">—</td>
+      <td class="acciones-tabla">
+        <button type="button" class="btn peligro chico quitar" aria-label="Quitar producto">Quitar</button>
+      </td>
+    </tr>
+  </template>
+
+  <script src="assets/js/comun.js"></script>
+  <script src="assets/js/nueva-factura.js"></script>
+</body>
+</html>

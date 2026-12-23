@@ -43,6 +43,21 @@ function leerJson(): array
 }
 
 /**
+ * Lee el ?id= de la URL (por ejemplo api/clientes.php?id=4) y verifica que sea
+ * un número entero positivo. Si no lo es, responde 400.
+ */
+function obtenerId(): int
+{
+    // FILTER_VALIDATE_INT devuelve el número, o false si no es un entero (p. ej. "abc").
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+    if (!$id || $id < 1) {
+        responder(400, ['error' => 'Falta un identificador válido.']);
+    }
+    return $id;
+}
+
+/**
  * Devuelve el código de error propio de MySQL que trae una PDOException.
  *   1062 = valor repetido en un campo UNIQUE
  *   1451 = no se puede borrar: otra tabla depende de este registro (llave foránea)

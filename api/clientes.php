@@ -4,9 +4,11 @@
  *
  *   GET  api/clientes.php  → devuelve la lista de clientes en formato JSON
  *   POST api/clientes.php  → crea un cliente (recibe JSON con documento, nombre y email)
+ *   PUT    api/clientes.php?id=4  → actualiza el cliente 4 (recibe el mismo JSON)
+ *   DELETE api/clientes.php?id=4  → elimina el cliente 4
  */
 
-// Funciones compartidas: conectar(), responder(), leerJson(), codigoMysql()
+// Funciones compartidas: conectar(), responder(), leerJson(), obtenerId(), codigoMysql()
 require __DIR__ . '/helpers.php';
 
 /**
@@ -85,6 +87,57 @@ if ($metodo === 'GET') {
 
     // 3. Responder 201 (= creado) con el id nuevo.
     responder(201, ['mensaje' => 'Cliente creado correctamente.', 'id' => (int) $pdo->lastInsertId()]);
+
+} elseif ($metodo === 'PUT') {
+    // ---------- ACTUALIZAR ----------
+    // 1. ¿Cuál cliente? (del ?id= de la URL) y ¿con qué datos? (del JSON, ya validados)
+    $id      = obtenerId();
+    $cliente = validarCliente(leerJson());
+
+    // 2. Verificar que el cliente exista. Si no, 404.
+    $buscar = $pdo->prepare('SELECT id FROM clientes WHERE id = ?');
+    $buscar->execute([$id]);
+    if (!$buscar->fetch()) {
+        responder(404, ['error' => 'El cliente no existe.']);
+    }
+
+    // 3. Actualizar. El documento nuevo podría ser de OTRO cliente → mismo error 1062.
+    try {
+        $stmt = $pdo->prepare('UPDATE clientes SET documento = ?, nombre = ?, email = ? WHERE id = ?');
+        $stmt->execute([$cliente['documento'], $cliente['nombre'], $cliente['email'], $id]);
+    } catch (PDOException $e) {
+        if (codigoMysql($e) === 1062) {
+            responder(409, [
+                'error'  => 'Ya existe otro cliente con ese documento.',
+                'campos' => ['documento' => 'Este documento ya está registrado.'],
+            ]);
+        }
+        throw $e;
+    }
+
+    responder(200, ['mensaje' => 'Cliente actualizado correctamente.']);
+
+} elseif ($metodo === 'DELETE') {
+    // ---------- ELIMINAR ----------
+    $id = obtenerId();
+
+    try {
+        $stmt = $pdo->prepare('DELETE FROM clientes WHERE id = ?');
+        $stmt->execute([$id]);
+    } catch (PDOException $e) {
+        // 1451 = la llave foránea (ON DELETE RESTRICT) no deja borrar un cliente con facturas.
+        if (codigoMysql($e) === 1451) {
+            responder(409, ['error' => 'No se puede eliminar: el cliente tiene facturas registradas.']);
+        }
+        throw $e;
+    }
+
+    // rowCount() = cuántas filas borró. Si fue 0, ese id no existía.
+    if ($stmt->rowCount() === 0) {
+        responder(404, ['error' => 'El cliente no existe.']);
+    }
+
+    responder(200, ['mensaje' => 'Cliente eliminado correctamente.']);
 
 } else {
     responder(405, ['error' => 'Método no permitido.']);

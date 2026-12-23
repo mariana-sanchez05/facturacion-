@@ -2,7 +2,7 @@
 /**
  * API de clientes.
  *
- *   GET  api/clientes.php  → devuelve la lista de clientes en formato JSON
+ *   GET  api/clientes.php?pagina=1&por_pagina=10  → lista paginada de clientes
  *   POST api/clientes.php  → crea un cliente (recibe JSON con documento, nombre y email)
  *   PUT    api/clientes.php?id=4  → actualiza el cliente 4 (recibe el mismo JSON)
  *   DELETE api/clientes.php?id=4  → elimina el cliente 4
@@ -58,12 +58,26 @@ $pdo    = conectar();
 $metodo = $_SERVER['REQUEST_METHOD'];
 
 if ($metodo === 'GET') {
-    // ---------- LISTAR ----------
-    // query() y no prepare(): esta consulta no lleva datos escritos por el usuario.
-    $clientes = $pdo->query('SELECT id, documento, nombre, email FROM clientes ORDER BY nombre')
-                    ->fetchAll();
+    // ---------- LISTAR (paginado) ----------
+    [$pagina, $porPagina, $offset] = leerPaginacion();
 
-    responder(200, $clientes);
+    // 1. ¿Cuántos clientes hay en total? (para calcular cuántas páginas existen)
+    //    query() y no prepare(): esta consulta no lleva datos que vengan de afuera.
+    $total = (int) $pdo->query('SELECT COUNT(*) FROM clientes')->fetchColumn();
+
+    // 2. Traer SOLO los de esta página. LIMIT y OFFSET sí vienen de la URL,
+    //    así que van con consulta preparada. bindValue(..., PDO::PARAM_INT) los envía
+    //    como números (LIMIT no acepta texto).
+    //    Se ordena por nombre y luego por id, para que el orden sea siempre el mismo
+    //    entre páginas aunque haya dos clientes con el mismo nombre.
+    $stmt = $pdo->prepare('SELECT id, documento, nombre, email FROM clientes
+                           ORDER BY nombre, id
+                           LIMIT ? OFFSET ?');
+    $stmt->bindValue(1, $porPagina, PDO::PARAM_INT);
+    $stmt->bindValue(2, $offset, PDO::PARAM_INT);
+    $stmt->execute();
+
+    responder(200, respuestaPaginada($stmt->fetchAll(), $total, $pagina, $porPagina));
 
 } elseif ($metodo === 'POST') {
     // ---------- CREAR ----------

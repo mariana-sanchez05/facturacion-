@@ -58,6 +58,44 @@ function obtenerId(): int
 }
 
 /**
+ * Lee los parámetros de paginación de la URL: ?pagina=2&por_pagina=10
+ * Devuelve [pagina, porPagina, offset].
+ *
+ * Si no vienen o son inválidos (p. ej. pagina=-3 o por_pagina=500) se usan valores seguros:
+ * página 1 y entre 1 y 50 registros por página (para que nadie pida un millón de filas).
+ */
+function leerPaginacion(int $porDefecto = 10): array
+{
+    $pagina = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT, [
+        'options' => ['default' => 1, 'min_range' => 1],
+    ]);
+    $porPagina = filter_input(INPUT_GET, 'por_pagina', FILTER_VALIDATE_INT, [
+        'options' => ['default' => $porDefecto, 'min_range' => 1, 'max_range' => 50],
+    ]);
+
+    // OFFSET = cuántas filas saltar. Página 1 → 0, página 2 → 10, página 3 → 20...
+    $offset = ($pagina - 1) * $porPagina;
+
+    return [$pagina, $porPagina, $offset];
+}
+
+/**
+ * Arma la respuesta paginada: los registros de esta página + los datos para
+ * dibujar los botones de "Anterior / Siguiente".
+ */
+function respuestaPaginada(array $datos, int $total, int $pagina, int $porPagina): array
+{
+    return [
+        'datos'         => $datos,
+        'pagina'        => $pagina,
+        'por_pagina'    => $porPagina,
+        'total'         => $total,
+        // ceil() redondea hacia arriba: 23 clientes / 10 = 2.3 → 3 páginas. Mínimo 1.
+        'total_paginas' => max(1, (int) ceil($total / $porPagina)),
+    ];
+}
+
+/**
  * Devuelve el código de error propio de MySQL que trae una PDOException.
  *   1062 = valor repetido en un campo UNIQUE
  *   1451 = no se puede borrar: otra tabla depende de este registro (llave foránea)

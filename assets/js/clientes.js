@@ -1,6 +1,7 @@
 /**
  * Página de clientes.
- * Paso 7a: llenar la tabla con los clientes de la API, con paginación.
+ * 7a: llenar la tabla con los clientes de la API, con paginación.
+ * 7b: crear y editar desde el formulario, sin recargar la página.
  */
 
 // ---------- Configuración y elementos de la página ----------
@@ -11,6 +12,11 @@ const POR_PAGINA = 10;
 const tabla = document.getElementById('tabla-clientes');
 const contador = document.getElementById('contador-clientes');
 const contenedorPaginacion = document.getElementById('paginacion');
+
+const form = document.getElementById('form-cliente');
+const tituloForm = document.getElementById('titulo-form');
+const btnGuardar = document.getElementById('btn-guardar');
+const btnCancelar = document.getElementById('btn-cancelar');
 
 // Estado de la página: en qué página estamos y qué clientes se están mostrando.
 let paginaActual = 1;
@@ -83,14 +89,120 @@ function pintarTabla() {
     const celdaEmail = document.createElement('td');
     celdaEmail.textContent = cliente.email;
 
-    // Celda de acciones: los botones Editar y Eliminar llegan en los pasos 7b y 7c.
+    // Celda de acciones (el botón Eliminar llega en el paso 7c).
     const celdaAcciones = document.createElement('td');
     celdaAcciones.className = 'acciones-tabla';
+
+    const btnEditar = document.createElement('button');
+    btnEditar.type = 'button';
+    btnEditar.className = 'btn secundario chico';
+    btnEditar.textContent = 'Editar';
+    // Al hacer clic, se llama editarCliente con ESTE cliente.
+    btnEditar.addEventListener('click', () => editarCliente(cliente));
+    celdaAcciones.appendChild(btnEditar);
 
     fila.append(celdaDocumento, celdaNombre, celdaEmail, celdaAcciones);
     tabla.appendChild(fila);
   }
 }
+
+// ---------- VALIDAR EN EL NAVEGADOR ----------
+/**
+ * Revisa los datos antes de enviarlos, para avisar al instante.
+ * Son las MISMAS reglas de PHP. PHP vuelve a validar igual, porque lo que pasa
+ * en el navegador se puede saltar o manipular.
+ * Devuelve un objeto { campo: 'mensaje' } (vacío si todo está bien).
+ */
+function validarFormulario(datos) {
+  const errores = {};
+
+  if (datos.documento === '') {
+    errores.documento = 'El documento es obligatorio.';
+  } else if (!/^[A-Za-z0-9]{4,20}$/.test(datos.documento)) {
+    errores.documento = 'El documento debe tener de 4 a 20 letras o números, sin espacios ni puntos.';
+  }
+
+  if (datos.nombre === '') {
+    errores.nombre = 'El nombre es obligatorio.';
+  }
+
+  if (datos.email === '') {
+    errores.email = 'El email es obligatorio.';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) {
+    errores.email = 'El email no tiene un formato válido (ejemplo: nombre@correo.com).';
+  }
+
+  return errores;
+}
+
+// ---------- CREAR / ACTUALIZAR ----------
+// "Escuchamos" el envío del formulario (botón Guardar o tecla Enter).
+form.addEventListener('submit', async (evento) => {
+  // ¡Clave! Evita el comportamiento por defecto del formulario (recargar la página).
+  evento.preventDefault();
+
+  // 1. Tomar lo que escribió el usuario, sin espacios sobrantes.
+  const datos = {
+    documento: form.documento.value.trim(),
+    nombre: form.nombre.value.trim(),
+    email: form.email.value.trim(),
+  };
+  const id = form.cliente_id.value; // vacío = crear; con número = editar
+
+  // 2. Validar en el navegador. Si hay errores, se muestran y no se envía nada.
+  const errores = validarFormulario(datos);
+  mostrarErroresCampos(form, errores);
+  if (Object.keys(errores).length > 0) return;
+
+  // 3. Enviar a la API. Se desactiva el botón para evitar doble clic (doble registro).
+  btnGuardar.disabled = true;
+  try {
+    let respuesta;
+    if (id) {
+      respuesta = await api(`${URL_API}?id=${id}`, 'PUT', datos);   // editar
+    } else {
+      respuesta = await api(URL_API, 'POST', datos);                // crear
+    }
+
+    mostrarMensaje(respuesta.mensaje, 'exito');
+    limpiarFormulario();
+    await cargarClientes(); // recargar la tabla para ver el cambio
+  } catch (error) {
+    // Errores que encontró PHP (p. ej. "documento ya registrado"): debajo de cada campo
+    // y arriba en la caja roja.
+    mostrarErroresCampos(form, error.campos || {});
+    mostrarMensaje(error.message, 'error');
+  } finally {
+    // finally se ejecuta siempre, haya salido bien o mal.
+    btnGuardar.disabled = false;
+  }
+});
+
+// ---------- EDITAR: pasar los datos de la fila al formulario ----------
+function editarCliente(cliente) {
+  form.cliente_id.value = cliente.id;
+  form.documento.value = cliente.documento;
+  form.nombre.value = cliente.nombre;
+  form.email.value = cliente.email;
+
+  tituloForm.textContent = 'Editar cliente';
+  btnGuardar.textContent = 'Guardar cambios';
+  btnCancelar.hidden = false;
+  mostrarErroresCampos(form, {});
+  form.documento.focus(); // pone el cursor en la primera casilla
+}
+
+// ---------- Volver el formulario a "Nuevo cliente" ----------
+function limpiarFormulario() {
+  form.reset();                 // vacía todas las casillas
+  form.cliente_id.value = '';   // (reset no siempre vacía los campos ocultos)
+  tituloForm.textContent = 'Nuevo cliente';
+  btnGuardar.textContent = 'Guardar cliente';
+  btnCancelar.hidden = true;
+  mostrarErroresCampos(form, {});
+}
+
+btnCancelar.addEventListener('click', limpiarFormulario);
 
 // ---------- Al abrir la página ----------
 cargarClientes();

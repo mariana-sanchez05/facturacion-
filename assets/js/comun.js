@@ -58,6 +58,29 @@ function mostrarMensaje(texto, tipo = 'exito') {
 }
 
 /**
+ * Muestra los errores de validación debajo de cada campo del formulario.
+ *
+ *   campos → objeto { nombreDelCampo: 'mensaje de error' }
+ *            (el mismo formato que envía PHP en "campos")
+ *
+ * Para cada campo busca <small id="error-NOMBRE"> y el input con name="NOMBRE".
+ * Llamarla con {} limpia todos los errores.
+ */
+function mostrarErroresCampos(form, campos) {
+  // 1. Limpiar los errores anteriores
+  form.querySelectorAll('.error-campo').forEach((small) => { small.textContent = ''; });
+  form.querySelectorAll('.invalido').forEach((input) => input.classList.remove('invalido'));
+
+  // 2. Pintar los nuevos. Object.entries convierte {a: 1} en [['a', 1]] para recorrerlo.
+  for (const [campo, mensaje] of Object.entries(campos)) {
+    const small = form.querySelector(`#error-${campo}`);
+    const input = form.querySelector(`[name="${campo}"]`);
+    if (small) small.textContent = mensaje;
+    if (input) input.classList.add('invalido'); // borde rojo
+  }
+}
+
+/**
  * Dibuja los botones "Anterior / Siguiente" debajo de una tabla.
  *
  *   contenedor → el <div> donde van los botones

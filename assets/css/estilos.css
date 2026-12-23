@@ -150,6 +150,8 @@ body {
 
 .campo input,
 .campo select {
+  width: 100%;      /* ocupa el ancho de su columna... */
+  min-width: 0;     /* ...y puede encogerse (sin esto, el ancho mínimo del navegador la desborda) */
   font: inherit;
   padding: 10px 12px;
   border: 1px solid var(--linea);
@@ -240,7 +242,7 @@ th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; 
 .agotado { color: var(--sello); font-weight: 600; }
 
 /* Dos campos lado a lado dentro de la ficha (precio | stock) */
-.campos-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campos-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 
 /* Paginación debajo de la tabla */
 .paginacion {

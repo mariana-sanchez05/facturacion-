@@ -6,6 +6,8 @@
  *   GET  api/facturas.php?id=7                    → detalle de la factura 7 con sus renglones
  *   POST api/facturas.php  → crea una factura
  *        JSON: { "cliente_id": 1, "items": [ { "producto_id": 3, "cantidad": 2 }, ... ] }
+ *   PATCH  api/facturas.php?id=7  → ANULA la factura 7 (queda registrada) y devuelve el stock
+ *   DELETE api/facturas.php?id=7  → ELIMINA la factura 7; devuelve el stock solo si estaba activa
  *
  * El navegador solo envía QUÉ productos y CUÁNTOS. El precio, los subtotales y el
  * total los calcula el servidor con los datos de la base de datos (nunca se confía
@@ -68,6 +70,39 @@ function validarFactura(array $datos): array
     }
 
     return [$clienteId, $cantidades];
+}
+
+/**
+ * Busca una factura y la BLOQUEA (FOR UPDATE) dentro de la transacción en curso.
+ * Si no existe, deshace la transacción y responde 404.
+ */
+function buscarFacturaParaModificar(PDO $pdo, int $id): array
+{
+    $stmt = $pdo->prepare('SELECT id, estado FROM facturas WHERE id = ? FOR UPDATE');
+    $stmt->execute([$id]);
+    $factura = $stmt->fetch();
+
+    if (!$factura) {
+        $pdo->rollBack();
+        responder(404, ['error' => 'La factura no existe.']);
+    }
+    return $factura;
+}
+
+/**
+ * Devuelve al inventario las unidades de cada renglón de la factura.
+ * Debe llamarse dentro de una transacción.
+ */
+function devolverStock(PDO $pdo, int $facturaId): void
+{
+    $renglones = $pdo->prepare('SELECT producto_id, cantidad FROM factura_detalle WHERE factura_id = ?');
+    $renglones->execute([$facturaId]);
+
+    // Mismo patrón que al vender, pero sumando: stock + cantidad.
+    $sumarStock = $pdo->prepare('UPDATE productos SET stock = stock + ? WHERE id = ?');
+    foreach ($renglones->fetchAll() as $renglon) {
+        $sumarStock->execute([$renglon['cantidad'], $renglon['producto_id']]);
+    }
 }
 
 $pdo    = conectar();
@@ -240,6 +275,69 @@ if ($metodo === 'GET' && isset($_GET['id'])) {
         'id'      => $facturaId,
         'total'   => $total,
     ]);
+
+} elseif ($metodo === 'PATCH') {
+    // ---------- ANULAR ----------
+    $id = obtenerId();
+
+    $pdo->beginTransaction();
+    try {
+        // 1. Leer y bloquear la factura (si dos personas anulan a la vez, la segunda espera).
+        $factura = buscarFacturaParaModificar($pdo, $id);
+
+        // 2. Si ya estaba anulada, no se hace nada (si no, se devolvería el stock dos veces).
+        if ($factura['estado'] === 'anulada') {
+            $pdo->rollBack();
+            responder(409, ['error' => 'La factura ya estaba anulada.']);
+        }
+
+        // 3. Devolver el stock y marcarla como anulada. La factura y su detalle se conservan.
+        devolverStock($pdo, $id);
+
+        $anular = $pdo->prepare("UPDATE facturas SET estado = 'anulada' WHERE id = ?");
+        $anular->execute([$id]);
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    responder(200, ['mensaje' => 'Factura anulada. El stock fue devuelto al inventario.']);
+
+} elseif ($metodo === 'DELETE') {
+    // ---------- ELIMINAR ----------
+    $id = obtenerId();
+
+    $pdo->beginTransaction();
+    try {
+        $factura = buscarFacturaParaModificar($pdo, $id);
+
+        // 1. Solo se devuelve el stock si estaba ACTIVA. Si estaba anulada,
+        //    el stock ya se devolvió al anularla.
+        if ($factura['estado'] === 'activa') {
+            devolverStock($pdo, $id);
+        }
+
+        // 2. Borrar la factura. Sus renglones se borran solos gracias a
+        //    ON DELETE CASCADE en la llave foránea de factura_detalle.
+        $eliminar = $pdo->prepare('DELETE FROM facturas WHERE id = ?');
+        $eliminar->execute([$id]);
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    $mensaje = $factura['estado'] === 'activa'
+        ? 'Factura eliminada. El stock fue devuelto al inventario.'
+        : 'Factura eliminada.';
+    responder(200, ['mensaje' => $mensaje]);
 
 } else {
     responder(405, ['error' => 'Método no permitido.']);

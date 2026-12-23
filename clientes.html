@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- <head>: información de la página que NO se ve (título de la pestaña, estilos, etc.) -->
+  <meta charset="UTF-8">                                                   <!-- tildes y ñ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- se adapta al celular -->
+  <title>Clientes · Facturación</title>                                    <!-- texto de la pestaña -->
+
+  <!-- Tipografía Instrument Sans desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/estilos.css">                    <!-- nuestros estilos -->
+</head>
+<body>
+  <!-- <body>: todo lo que SÍ se ve -->
+  <div class="app">
+
+    <!-- ================= BARRA LATERAL (navegación) ================= -->
+    <aside class="lateral">
+      <a class="marca" href="clientes.html">
+        <!-- Ícono de recibo (SVG = dibujo hecho con código, se ve nítido en cualquier tamaño) -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+        </svg>
+        Facturación
+      </a>
+
+      <nav class="menu">
+        <a href="clientes.html" class="activo" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>
+          </svg>
+          Clientes
+        </a>
+        <!-- aria-disabled: módulos que aún no hemos construido -->
+        <a href="#" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>
+          </svg>
+          Productos <span class="pronto">Pronto</span>
+        </a>
+        <a href="#" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+          </svg>
+          Facturas <span class="pronto">Pronto</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ================= CONTENIDO ================= -->
+    <main class="contenido">
+      <header class="encabezado">
+        <h1>Clientes</h1>
+        <p>Personas y empresas a las que les facturas.</p>
+      </header>
+
+      <!-- Caja para mensajes de éxito o error. Empieza oculta; el JS la llena. -->
+      <div id="mensaje" class="mensaje" role="status"></div>
+
+      <div class="dos-columnas">
+
+        <!-- ---------- FICHA: formulario para crear y editar ---------- -->
+        <section class="ficha">
+          <h2 id="titulo-form">Nuevo cliente</h2>
+
+          <!-- novalidate: desactiva los avisos automáticos del navegador, porque
+               mostramos nuestros propios mensajes (validados en JS y en PHP). -->
+          <form id="form-cliente" novalidate>
+
+            <!-- Campo oculto: guarda el id del cliente cuando estamos EDITANDO.
+                 Si está vacío, el formulario CREA; si tiene un número, ACTUALIZA. -->
+            <input type="hidden" name="cliente_id">
+
+            <div class="campos">
+              <div class="campo">
+                <!-- for="documento" conecta la etiqueta con el input de id="documento":
+                     al hacer clic en el texto, se activa la casilla. -->
+                <label for="documento">Documento</label>
+                <input type="text" id="documento" name="documento" maxlength="20" placeholder="Ej. 1023456789" class="num">
+                <!-- Aquí aparecerá el error de este campo -->
+                <small class="error-campo" id="error-documento"></small>
+              </div>
+
+              <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" maxlength="100" placeholder="Nombre completo o razón social">
+                <small class="error-campo" id="error-nombre"></small>
+              </div>
+
+              <div class="campo">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" maxlength="150" placeholder="nombre@correo.com">
+                <small class="error-campo" id="error-email"></small>
+              </div>
+            </div>
+
+            <div class="acciones">
+              <!-- type="submit": envía el formulario -->
+              <button type="submit" class="btn" id="btn-guardar">Guardar cliente</button>
+              <!-- type="button": no envía nada. hidden = oculto hasta que se esté editando. -->
+              <button type="button" class="btn secundario" id="btn-cancelar" hidden>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ---------- LISTADO ---------- -->
+        <section class="listado">
+          <div class="listado-cabecera">
+            <h2>Registrados</h2>
+            <!-- El JS escribirá aquí cuántos clientes hay -->
+            <span class="contador" id="contador-clientes"></span>
+          </div>
+
+          <div class="tabla-scroll">
+            <table>
+              <!-- <thead>: los títulos de las columnas -->
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th class="col-acciones">Acciones</th>
+                </tr>
+              </thead>
+              <!-- <tbody>: las filas de datos. El JavaScript las llenará con los clientes de la API. -->
+              <tbody id="tabla-clientes">
+                <tr><td colspan="4" class="vacio">Cargando clientes…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -2,6 +2,8 @@
 /**
  * API de facturas.
  *
+ *   GET  api/facturas.php?pagina=1&por_pagina=10  → listado paginado (más recientes primero)
+ *   GET  api/facturas.php?id=7                    → detalle de la factura 7 con sus renglones
  *   POST api/facturas.php  → crea una factura
  *        JSON: { "cliente_id": 1, "items": [ { "producto_id": 3, "cantidad": 2 }, ... ] }
  *
@@ -71,7 +73,63 @@ function validarFactura(array $datos): array
 $pdo    = conectar();
 $metodo = $_SERVER['REQUEST_METHOD'];
 
-if ($metodo === 'POST') {
+if ($metodo === 'GET' && isset($_GET['id'])) {
+    // ---------- DETALLE DE UNA FACTURA ----------
+    $id = obtenerId();
+
+    // 1. Cabecera + datos del cliente (JOIN: la factura solo guarda cliente_id;
+    //    el nombre, documento y email están en la tabla clientes).
+    $buscarFactura = $pdo->prepare(
+        'SELECT f.id, f.fecha, f.total, f.estado,
+                c.id AS cliente_id, c.documento, c.nombre AS cliente, c.email
+         FROM facturas f
+         JOIN clientes c ON c.id = f.cliente_id
+         WHERE f.id = ?'
+    );
+    $buscarFactura->execute([$id]);
+    $factura = $buscarFactura->fetch();
+
+    if (!$factura) {
+        responder(404, ['error' => 'La factura no existe.']);
+    }
+
+    // 2. Renglones + nombre del producto. El subtotal lo calcula MySQL (DECIMAL exacto).
+    //    Se usa el precio_unitario GUARDADO en el renglón, no el precio actual del producto.
+    $buscarDetalle = $pdo->prepare(
+        'SELECT d.producto_id, p.nombre AS producto, d.cantidad, d.precio_unitario,
+                d.cantidad * d.precio_unitario AS subtotal
+         FROM factura_detalle d
+         JOIN productos p ON p.id = d.producto_id
+         WHERE d.factura_id = ?
+         ORDER BY d.id'
+    );
+    $buscarDetalle->execute([$id]);
+    $factura['detalle'] = $buscarDetalle->fetchAll();
+
+    responder(200, $factura);
+
+} elseif ($metodo === 'GET') {
+    // ---------- LISTADO PAGINADO ----------
+    [$pagina, $porPagina, $offset] = leerPaginacion();
+
+    $total = (int) $pdo->query('SELECT COUNT(*) FROM facturas')->fetchColumn();
+
+    // JOIN con clientes para mostrar el nombre en vez del número.
+    // ORDER BY f.id DESC: las más recientes primero.
+    $stmt = $pdo->prepare(
+        'SELECT f.id, f.fecha, f.total, f.estado, c.nombre AS cliente, c.documento
+         FROM facturas f
+         JOIN clientes c ON c.id = f.cliente_id
+         ORDER BY f.id DESC
+         LIMIT ? OFFSET ?'
+    );
+    $stmt->bindValue(1, $porPagina, PDO::PARAM_INT);
+    $stmt->bindValue(2, $offset, PDO::PARAM_INT);
+    $stmt->execute();
+
+    responder(200, respuestaPaginada($stmt->fetchAll(), $total, $pagina, $porPagina));
+
+} elseif ($metodo === 'POST') {
     // ---------- CREAR FACTURA ----------
     [$clienteId, $cantidades] = validarFactura(leerJson());
 

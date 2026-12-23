@@ -241,6 +241,84 @@ th.derecha, td.derecha { text-align: right; font-variant-numeric: tabular-nums; 
 /* Stock agotado: en rojo sello */
 .agotado { color: var(--sello); font-weight: 600; }
 
+/* ---------- Facturas: etiquetas de estado ---------- */
+.estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.estado-activa { background: var(--ok-suave); color: var(--ok); }
+.estado-anulada { background: var(--sello-suave); color: var(--sello); }
+
+/* Fila de una factura anulada: más tenue y con el total tachado */
+tr.fila-anulada td { color: var(--texto-suave); }
+tr.fila-anulada td.derecha { text-decoration: line-through; }
+
+/* ---------- Ventana de detalle (<dialog>) ---------- */
+.dialogo {
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-hoja);
+  color: var(--texto);
+  background: var(--hoja);
+  overflow: auto;
+}
+.dialogo::backdrop { background: rgba(20, 42, 102, .45); }   /* fondo azul tinta translúcido */
+
+.dialogo-cuerpo { position: relative; padding: 28px; }
+
+.dialogo-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.dialogo-cabecera h2 { margin: 0; font-size: 1.4rem; letter-spacing: -0.01em; }
+.dialogo-cabecera .fecha { color: var(--texto-suave); font-size: .9rem; }
+
+/* Datos del cliente en dos columnas: etiqueta | valor */
+.datos-factura {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0 0 24px;
+}
+.datos-factura dt { color: var(--texto-suave); }
+.datos-factura dd { margin: 0; font-weight: 500; }
+
+.dialogo table { border: 1px solid var(--linea); border-radius: var(--radio-control); }
+.dialogo tfoot td {
+  border-top: 2px solid var(--texto);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.dialogo .acciones { justify-content: flex-end; }
+
+/* El sello "ANULADA": como un sello de caucho rojo estampado sobre el papel */
+.sello {
+  position: absolute;
+  top: 70px;
+  right: 40px;
+  padding: 6px 18px;
+  border: 3px solid var(--sello);
+  border-radius: 6px;
+  color: var(--sello);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  opacity: .85;
+  pointer-events: none;
+}
+.sello[hidden] { display: none; }
+
 /* Dos campos lado a lado dentro de la ficha (precio | stock) */
 .campos-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 

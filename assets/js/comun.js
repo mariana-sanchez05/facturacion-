@@ -73,6 +73,17 @@ function formatoPesos(valor) {
 }
 
 /**
+ * Formatea una fecha de MySQL ("2026-12-22 21:33:38") de forma legible:
+ * "22 dic 2026, 9:33 p. m."
+ */
+const formateadorFecha = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+
+function formatoFecha(fechaMysql) {
+  // MySQL separa fecha y hora con espacio; JavaScript espera una "T": 2026-12-22T21:33:38
+  return formateadorFecha.format(new Date(fechaMysql.replace(' ', 'T')));
+}
+
+/**
  * Muestra los errores de validación debajo de cada campo del formulario.
  *
  *   campos → objeto { nombreDelCampo: 'mensaje de error' }

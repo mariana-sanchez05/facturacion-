@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facturas · Facturación</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= BARRA LATERAL ================= -->
+    <aside class="lateral">
+      <a class="marca" href="clientes.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+        </svg>
+        Facturación
+      </a>
+
+      <nav class="menu">
+        <a href="clientes.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>
+          </svg>
+          Clientes
+        </a>
+        <a href="productos.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>
+          </svg>
+          Productos
+        </a>
+        <a href="facturas.html" class="activo" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>
+          </svg>
+          Facturas
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ================= CONTENIDO ================= -->
+    <main class="contenido">
+      <header class="encabezado">
+        <h1>Facturas</h1>
+        <p>Ventas registradas. Abre una para ver su detalle, anularla o eliminarla.</p>
+      </header>
+
+      <div id="mensaje" class="mensaje" role="status"></div>
+
+      <section class="listado">
+        <div class="listado-cabecera">
+          <h2>Historial</h2>
+          <span class="contador" id="contador-facturas"></span>
+        </div>
+
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th class="derecha">Total</th>
+                <th>Estado</th>
+                <th class="col-acciones">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-facturas">
+              <tr><td colspan="6" class="vacio">Cargando facturas…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="paginacion" id="paginacion"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= VENTANA DE DETALLE =================
+       <dialog> es una ventana que se abre ENCIMA de la página.
+       El JS la llena con los datos de la factura y la abre con showModal(). -->
+  <dialog id="dialogo-factura" class="dialogo" aria-labelledby="det-titulo">
+    <div class="dialogo-cuerpo">
+      <div class="dialogo-cabecera">
+        <h2 id="det-titulo">Factura</h2>
+        <span class="fecha" id="det-fecha"></span>
+      </div>
+
+      <!-- Sello rojo que solo se muestra si la factura está anulada -->
+      <div class="sello" id="det-sello" hidden>Anulada</div>
+
+      <!-- <dl> = lista de definiciones: pares etiqueta (dt) → valor (dd) -->
+      <dl class="datos-factura">
+        <dt>Cliente</dt>   <dd id="det-cliente"></dd>
+        <dt>Documento</dt> <dd id="det-documento" class="num"></dd>
+        <dt>Email</dt>     <dd id="det-email"></dd>
+        <dt>Estado</dt>    <dd id="det-estado"></dd>
+      </dl>
+
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="derecha">Cantidad</th>
+              <th class="derecha">Precio unitario</th>
+              <th class="derecha">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="det-renglones"></tbody>
+          <!-- <tfoot>: pie de la tabla, para el total -->
+          <tfoot>
+            <tr>
+              <td colspan="3">Total</td>
+              <td class="derecha" id="det-total"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn secundario" id="btn-anular">Anular factura</button>
+        <button type="button" class="btn peligro" id="btn-eliminar">Eliminar factura</button>
+        <button type="button" class="btn" id="btn-cerrar">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/js/comun.js"></script>
+  <script src="assets/js/facturas.js"></script>
+</body>
+</html>

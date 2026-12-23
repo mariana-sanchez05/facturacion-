@@ -3,6 +3,7 @@
  * API de productos. Mismo patrón que api/clientes.php.
  *
  *   GET    api/productos.php?pagina=1&por_pagina=10  → lista paginada de productos
+ *   GET    api/productos.php?todos=1                 → todos los productos (id, nombre, precio, stock) para un menú desplegable
  *   POST   api/productos.php                         → crea un producto (JSON: nombre, precio, stock)
  *   PUT    api/productos.php?id=4                    → actualiza el producto 4
  *   DELETE api/productos.php?id=4                    → elimina el producto 4
@@ -59,7 +60,14 @@ function validarProducto(array $datos): array
 $pdo    = conectar();
 $metodo = $_SERVER['REQUEST_METHOD'];
 
-if ($metodo === 'GET') {
+if ($metodo === 'GET' && isset($_GET['todos'])) {
+    // ---------- LISTA COMPLETA (para el menú desplegable de la factura) ----------
+    // Incluye precio y stock: la factura los usa para calcular el subtotal en
+    // pantalla y avisar si se pide más de lo disponible.
+    $productos = $pdo->query('SELECT id, nombre, precio, stock FROM productos ORDER BY nombre, id')->fetchAll();
+    responder(200, $productos);
+
+} elseif ($metodo === 'GET') {
     // ---------- LISTAR (paginado) ----------
     [$pagina, $porPagina, $offset] = leerPaginacion();
 

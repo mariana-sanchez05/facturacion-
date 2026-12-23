@@ -3,6 +3,7 @@
  * API de clientes.
  *
  *   GET  api/clientes.php?pagina=1&por_pagina=10  → lista paginada de clientes
+ *   GET  api/clientes.php?todos=1  → todos los clientes (id, documento, nombre) para un menú desplegable
  *   POST api/clientes.php  → crea un cliente (recibe JSON con documento, nombre y email)
  *   PUT    api/clientes.php?id=4  → actualiza el cliente 4 (recibe el mismo JSON)
  *   DELETE api/clientes.php?id=4  → elimina el cliente 4
@@ -57,7 +58,13 @@ function validarCliente(array $datos): array
 $pdo    = conectar();
 $metodo = $_SERVER['REQUEST_METHOD'];
 
-if ($metodo === 'GET') {
+if ($metodo === 'GET' && isset($_GET['todos'])) {
+    // ---------- LISTA COMPLETA (para el menú desplegable de la factura) ----------
+    // Sin paginar y solo con los campos que el menú necesita.
+    $clientes = $pdo->query('SELECT id, documento, nombre FROM clientes ORDER BY nombre, id')->fetchAll();
+    responder(200, $clientes);
+
+} elseif ($metodo === 'GET') {
     // ---------- LISTAR (paginado) ----------
     [$pagina, $porPagina, $offset] = leerPaginacion();
 
